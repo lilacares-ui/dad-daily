@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Carlos's Daily</title>
+<meta name="claude:search" content="A personal news hub with headlines on sports, outdoors, style, dining, music and travel. Readers jump between sections and open the original stories. Looks like a clean newspaper front page.">
+<meta http-equiv="refresh" content="900"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Carlos's Daily"><style>
+:root{--bg:#f5f2ea;--card:#fff;--ink:#17202b;--soft:#5b6572;--line:#e2ddd0;--accent:#a4451f;--head:#14324a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--head);color:#fff;padding:20px 16px 14px}h1{font:700 32px/1.1 Georgia,serif;margin:0}header p{margin:4px 0 0;font-size:14px;opacity:.85}
+.top{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:8px 12px;z-index:2;scrollbar-width:none}
+.top a{flex:none;min-height:44px;display:flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none}
+main{max-width:600px;margin:auto;padding:0 12px 32px}section{scroll-margin-top:68px}
+h2{font:700 26px Georgia,serif;border-bottom:3px solid var(--accent);padding-bottom:4px;margin:28px 0 12px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+ul{list-style:none;margin:0;padding:0}li{padding:14px 0;border-top:1px solid var(--line)}li:first-child{border:0}
+li a{display:block;color:var(--ink);font:700 20px/1.3 Georgia,serif;text-decoration:none}li p{margin:6px 0 4px;font-size:16px}li span{display:block;font-size:13px;color:var(--soft)}
+.more a{display:inline-block;padding:10px 0;margin-right:18px;color:var(--accent);font-weight:600;font-size:16px}footer{text-align:center;color:var(--soft);font-size:14px;padding:16px 20px 32px}
+.art{display:block;width:100%;height:150px;border-radius:14px;margin-bottom:12px}li img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:8px}
+
+:root[data-theme=dark]{--bg:#11161d;--card:#1a212b;--ink:#eceff3;--soft:#9ba6b4;--line:#2b3441;--accent:#f09a6c;--head:#0b1a28}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.top{position:static;flex:none}.top a.on{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+main{flex:1;min-height:0;width:100%;padding:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+main>section{flex:0 0 100%;min-width:0;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:0 12px 40px}
+footer{display:none}
+
+.five{list-style:none;margin:0;padding:0}.five li{display:flex;gap:12px}.five b{font:700 28px Georgia,serif;color:var(--accent)}
+.five small{display:block;text-transform:uppercase;font-size:12px;color:var(--soft)}
+.game{padding:12px 0;border-top:1px solid var(--line)}.game h3{color:var(--ink)}.game p{margin:4px 0}.game strong{display:block;font-size:24px;color:var(--accent)}
+.btn,.xbtn,.pick button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;margin-top:8px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px system-ui;text-decoration:none}
+li a.btn{display:inline-flex}.xbtn{display:flex;margin:0 0 12px;background:#000;color:#fff;border-color:#000}
+.pick{display:flex;gap:8px}.pick button{flex:1}.pick button.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.resort{padding:12px 0;border-top:1px solid var(--line);margin-top:10px}.resort b{font-size:20px}.resort p{margin:4px 0}.big{font-size:30px;font-weight:700}
+.song p{font:700 22px Georgia,serif;margin:8px 0}
+.brands{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.brands a.btn{text-align:center;padding:0 8px}
+</style><script>
+function theme(){var h=new Date().getHours();document.documentElement.dataset.theme=(h>=16||h<5)?'dark':'light'}
+theme();setInterval(theme,60000);document.addEventListener('visibilitychange',theme)
+</script></head><body>
+<header><h1>Carlos's Daily</h1><p>Updated {{STAMP}}</p>{{TOP}}</header>
+<nav class="top">{{NAV}}</nav><main>{{BODY}}</main>
+<footer>Headlines refresh automatically. Tap a story to read it at its source.</footer><script>
+(function(){
+var box=document.querySelector('main'),pages=[].slice.call(box.children),tabs=[].slice.call(document.querySelectorAll('.top a')),now=-1;
+function mark(i){if(i===now||!tabs[i])return;now=i;tabs.forEach(function(t,n){t.classList.toggle('on',n===i)});
+ var t=tabs[i],bar=t.parentNode;bar.scrollLeft=t.offsetLeft-(bar.clientWidth-t.offsetWidth)/2;
+ try{sessionStorage.setItem('tab',pages[i].id)}catch(e){}}
+function go(i,smooth){if(i<0||i>=pages.length)return;box.scrollTo({left:i*box.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)}
+tabs.forEach(function(t,i){t.addEventListener('click',function(e){e.preventDefault();go(i,true)})});
+box.addEventListener('scroll',function(){mark(Math.round(box.scrollLeft/box.clientWidth))});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(now+1,true);if(e.key==='ArrowLeft')go(now-1,true)});
+var saved;try{saved=sessionStorage.getItem('tab')}catch(e){}
+go(Math.max(0,pages.findIndex(function(p){return p.id===saved})),false)
+})()
+</script></body></html>

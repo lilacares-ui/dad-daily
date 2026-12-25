@@ -7,7 +7,7 @@ from email.utils import parsedate_to_datetime
 from zoneinfo import ZoneInfo
 
 from art import ART
-from today import today, x_button, a, top_bar, RESORTS
+from today import today, x_button, a, top_bar, CSS, RESORTS
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
 PER_CARD = 4
@@ -60,6 +60,10 @@ def photo(node):
             return html.unescape(match.group(1))
     return ""
 
+# filler that is not really news: results archives, betting, TV listings, stock notes
+SKIP = re.compile(r"past results|leaderboard|tee times|betting|\bodds\b|promo code|how to watch|live stream|"
+                  r"after dark|\bradio\b|sponsored|\bstocks?\b|shares of|nyse|nasdaq|marketbeat", re.I)
+
 def parse(xml_bytes, default_source="", must=""):
     items = []
     for node in ET.fromstring(xml_bytes).iter("item"):
@@ -70,7 +74,7 @@ def parse(xml_bytes, default_source="", must=""):
             when = parsedate_to_datetime(node.findtext("pubDate"))
         except (TypeError, ValueError):
             continue
-        if not title or not link.startswith(("https://", "http://")) or must not in title:
+        if not title or not link.startswith(("https://", "http://")) or must not in title or SKIP.search(f"{title} {source}"):
             continue
         if when.tzinfo is None:
             when = when.replace(tzinfo=timezone.utc)
@@ -107,7 +111,11 @@ def games(get=download):
     for name, league, team in TEAMS:
         page = f"https://www.espn.com/{league.split('/')[1]}/team/_/{'id' if team.isdigit() else 'name'}/{team}"
         try:
-            event = json.loads(get(f"https://site.api.espn.com/apis/site/v2/sports/{league}/teams/{team}"))["team"]["nextEvent"][0]
+            upcoming = json.loads(get(f"https://site.api.espn.com/apis/site/v2/sports/{league}/teams/{team}"))["team"].get("nextEvent")
+            if not upcoming:
+                out.append((name, "No upcoming game listed", "", page))
+                continue
+            event = upcoming[0]
             start = datetime.fromisoformat(event["date"].replace("Z", "+00:00"))
             if (datetime.now(timezone.utc) - start).days > 4:
                 continue  # season over
@@ -184,7 +192,7 @@ def build(get=fetch, schedule=games):
     body.insert(0, today(top, schedule(), "Loading weather...", snow_panels()) + LIVE)
     stamp = datetime.now(PACIFIC).strftime("%A, %B %d at %I:%M %p Pacific")
     with open("template.html", encoding="utf-8") as f:
-        page = f.read()
+        page = f.read().replace("</style>", CSS + "</style>", 1)
     page = page.replace("{{TOP}}", top_bar()).replace("{{STAMP}}", stamp).replace("{{NAV}}", "".join(nav)).replace("{{BODY}}", "".join(body))
     os.makedirs("public", exist_ok=True)
     with open("public/index.html", "w", encoding="utf-8") as f:

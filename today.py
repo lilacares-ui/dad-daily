@@ -106,3 +106,6 @@ html .top a.on,html .pick button.on{background:#E88873;border-color:#E88873;colo
 .xbtn{background:#5C6D70;border-color:#5C6D70;color:#fff}
 html[data-theme=dark] .five b{color:#E88873}
 """
+
+# keep the song chip compact on wide screens
+CSS += "#play{justify-self:start;width:100%;max-width:340px}\n"
